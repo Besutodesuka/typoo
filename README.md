@@ -7,6 +7,7 @@
 **Fix text typed in the wrong keyboard layout, anywhere on your Mac.**
 
 ![macOS 13+](https://img.shields.io/badge/macOS-13%2B-000000?logo=apple&logoColor=white)
+![Windows 10+](https://img.shields.io/badge/Windows-10%2B-0078D4?logo=windows&logoColor=white)
 ![Swift](https://img.shields.io/badge/Swift-one%20file-F05138?logo=swift&logoColor=white)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
 ![Network](https://img.shields.io/badge/network-none-blue)
@@ -14,7 +15,7 @@
 
 `l;ylfu` &nbsp;→&nbsp; **⌃⌥⌘T** &nbsp;→&nbsp; `สวัสดี`
 
-[Install](#installation) · [Usage](#usage) · [How it works](#how-it-works) · [Troubleshooting](#troubleshooting)
+[Install](#installation) · [Windows](#windows) · [Usage](#usage) · [How it works](#how-it-works) · [Troubleshooting](#troubleshooting)
 
 </div>
 
@@ -113,6 +114,38 @@ then select your text again and press the hotkey.
 
 The right-click menu works without this permission.
 
+## Windows
+
+Typoo for Windows is one small C file, [`typoo.c`](typoo.c), that builds a single `typoo.exe`. It has no installer,
+needs no admin rights and needs no runtime. It does the same conversion as the Mac app, using the keyboard layouts you
+enabled in Settings → Time & language → Language & region.
+
+**Install:** double-click `typoo.exe`. It copies itself to `%LOCALAPPDATA%\Programs\Typoo`, starts at every
+sign-in, and starts now. A message box confirms it is running. The first time you open it, Windows SmartScreen may warn
+that the app is unrecognized, because the exe is not code-signed. Click **More info → Run anyway**.
+
+**Use:** select the mistyped text and press **Ctrl+Alt+Win+T**.
+
+**Upgrade:** double-click the new `typoo.exe`. It stops the running copy and replaces it.
+
+**Uninstall:** Settings → Apps → Installed apps → **Typoo** → Uninstall. You can also run
+`%LOCALAPPDATA%\Programs\Typoo\typoo.exe --uninstall`.
+
+How the Windows version differs from the Mac app:
+
+- **Hotkey only.** Windows has no right-click menu for selected text that other apps can add to.
+- **Always uses the clipboard.** It sends Ctrl+C, converts, sends Ctrl+V and then puts your clipboard back.
+  Text, rich text, HTML, images and copied files are restored. These temporary copies are kept out of Win+V history.
+- **Terminals are skipped.** In Command Prompt, PowerShell, Windows Terminal and Git Bash, Ctrl+C with nothing selected
+  would stop the running program, so the hotkey does nothing there. Terminals inside other apps, such as the VS Code
+  terminal, can't be detected. Don't press the hotkey in them with nothing selected.
+- **Not in admin windows.** Windows blocks keystrokes from normal apps into apps running as administrator.
+
+**Build:** on a Mac, `brew install mingw-w64` and then `make windows`. On Windows with MSYS2 or w64devkit,
+`make windows WINCC=gcc`. Either way you get `build/typoo.exe`.
+
+**Test:** with the US and Thai Kedmanee layouts enabled, run `./test.sh build/typoo.exe` from Git Bash.
+
 ## Usage
 
 ### Hotkey (any app)
@@ -205,6 +238,7 @@ Accessibility entry in System Settings → Privacy & Security → Accessibility.
 
 ```
 Typoo.swift             app: layout mapping, conversion, Service handler, hotkey
+typoo.c                 Windows app: the same conversion, hotkey, self-install
 Info.plist              app bundle and Services (right-click) declaration
 app.typoo.Typoo.plist   LaunchAgent that starts Typoo at login
 Makefile                build / test / install / uninstall
