@@ -135,7 +135,10 @@ How the Windows version differs from the Mac app:
 
 - **Hotkey only.** Windows has no right-click menu for selected text that other apps can add to.
 - **Always uses the clipboard.** It sends Ctrl+C, converts, sends Ctrl+V and then puts your clipboard back.
-  Text, rich text, HTML, images and copied files are restored. These temporary copies are kept out of Win+V history.
+  Text, rich text, HTML, images and copied files are restored. Typoo keeps its own clipboard writes out of Win+V
+  history, but the mistyped text that Ctrl+C copies does show up there.
+- **Two Latin layouts cancel out.** If you also enable a second Latin layout (UK, US-International, Japanese), almost
+  every Latin letter can be typed on both, so English → Thai does nothing. Keep only the two layouts you switch between.
 - **Terminals are skipped.** In Command Prompt, PowerShell, Windows Terminal and Git Bash, Ctrl+C with nothing selected
   would stop the running program, so the hotkey does nothing there. Terminals inside other apps, such as the VS Code
   terminal, can't be detected. Don't press the hotkey in them with nothing selected.

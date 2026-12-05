@@ -296,6 +296,10 @@ static int install(const WCHAR *self, const WCHAR *dir, const WCHAR *exe) {
         message(L"Typoo couldn't copy itself to %LOCALAPPDATA%\\Programs\\Typoo.", MB_ICONERROR);
         return 1;
     }
+    // The copy keeps the download's "from the internet" mark; drop it so SmartScreen asks only once, not at every sign-in.
+    WCHAR mark[MAX_PATH + 24];
+    wsprintfW(mark, L"%s:Zone.Identifier", exe);
+    DeleteFileW(mark);
     WCHAR quoted[MAX_PATH + 2], uninstall[MAX_PATH + 16];
     wsprintfW(quoted, L"\"%s\"", exe);
     wsprintfW(uninstall, L"\"%s\" --uninstall", exe);
@@ -322,6 +326,7 @@ static int uninstall(const WCHAR *exe) {
     stopRunning();
     RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN_KEY, L"Typoo");
     RegDeleteKeyW(HKEY_CURRENT_USER, UNINSTALL_KEY);
+    message(L"Typoo has been removed.", MB_ICONINFORMATION);
     // A running exe can't delete itself: a hidden cmd removes it (and the folder, if empty) after we exit.
     WCHAR cmd[2 * MAX_PATH + 96], dir[MAX_PATH];
     lstrcpyW(dir, exe);
@@ -333,8 +338,7 @@ static int uninstall(const WCHAR *exe) {
         CloseHandle(pi.hProcess);
         CloseHandle(pi.hThread);
     }
-    message(L"Typoo has been removed.", MB_ICONINFORMATION);
-    return 0;
+    return 0; // exit now, before the cmd's delete runs
 }
 
 // CLI for tests: typoo.exe --convert TEXT
