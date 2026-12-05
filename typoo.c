@@ -207,9 +207,9 @@ static BOOL pending;  // waiting to put the user's clipboard back
 
 // Hotkey path: copy -> convert -> paste, then restore the clipboard, like the macOS fallback.
 static void fixSelection(HWND w) {
-    if (pending) return; // the last fix is still pasting
     // Tap an unassigned key so releasing Win/Alt doesn't open Start or the app's menu bar.
     key(0xE8, 0); key(0xE8, 1);
+    if (pending) return; // the last fix is still pasting
     if (isTerminal(GetForegroundWindow())) return;
     if (!save(w)) return; // couldn't read the clipboard, so we couldn't put it back either
     // Let the user release the hotkey first, so apps don't read our Ctrl+C as Ctrl+Alt+Win+C.
@@ -378,6 +378,9 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmdline, int show) {
     wsprintfW(exe, L"%s\\typoo.exe", dir);
     if (argc >= 2 && !wcscmp(argv[1], L"--uninstall")) return uninstall(exe);
     GetModuleFileNameW(NULL, self, MAX_PATH);
+    // Long names on both sides, so an 8.3 short path doesn't make the installed copy reinstall itself.
+    GetLongPathNameW(self, self, MAX_PATH);
+    GetLongPathNameW(exe, exe, MAX_PATH);
     if (lstrcmpiW(self, exe)) return install(self, dir, exe);
     return run(inst);
 }
